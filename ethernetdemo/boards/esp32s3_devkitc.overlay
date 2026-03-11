@@ -1,0 +1,43 @@
+/ {
+    aliases {
+        eth0 = &w5500;
+    };
+
+    chosen {
+        zephyr,ethernet = &w5500;
+    };
+};
+
+&pinctrl {
+    spim2_default: spim2_default {
+        group1 {
+            pinmux = <SPIM2_MISO_GPIO11>,
+                     <SPIM2_SCLK_GPIO13>;
+        };
+        group2 {
+            pinmux = <SPIM2_MOSI_GPIO12>;
+        };
+    };
+};
+
+&spi2 {
+    status = "okay";
+    cs-gpios = <&gpio0 10 GPIO_ACTIVE_LOW>;
+    pinctrl-0 = <&spim2_default>;
+    pinctrl-names = "default";
+
+    w5500: w5500@0 {
+        compatible = "wiznet,w5500";
+        reg = <0>;
+
+        /* SPI conservateur pour fiabilité */
+        spi-max-frequency = <4000000>;
+
+        int-gpios = <&gpio0 14 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+        reset-gpios = <&gpio0 15 GPIO_ACTIVE_LOW>;
+
+        local-mac-address = [02 00 00 00 00 01];
+
+        status = "okay";
+    };
+};
